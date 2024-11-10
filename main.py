@@ -20,7 +20,7 @@ content_image = load_image("content_image.jpeg")
 style_image = load_image("style_image.jpeg")
 
 # Check if GPU is available and move images to the device
-device = torch.device("mps" if torch.cuda.is_available() else "cpu")
+device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 print(f"Device: {device}")
 content_image = content_image.to(device)
 style_image = style_image.to(device)
