@@ -15,15 +15,23 @@ def load_image(img_path, max_size=512):
     image = transform(image).unsqueeze(0)
     return image
 
-# Load content and style images
-content_image = load_image("content_image.jpeg")
-style_image = load_image("style_image.jpeg")
+content_image_path = "content_image.jpeg"
+style_image_path = "style_image.jpeg"
 
-# Check if GPU is available and move images to the device
-device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-print(f"Device: {device}")
+# Define transform to resize and convert to tensor
+transform = transforms.Compose([
+    transforms.Resize((512, 512)),
+    transforms.ToTensor(),
+])
+
+# Load and transform images
+content_image = transform(Image.open(content_image_path)).unsqueeze(0)
+style_image = transform(Image.open(style_image_path)).unsqueeze(0)
+
+device = torch.device("mps" if torch.has_mps else "cpu")
 content_image = content_image.to(device)
 style_image = style_image.to(device)
+print(device)
 
 
 # Load the pretrained VGG19 model
@@ -106,7 +114,7 @@ style_features = get_features(style_image, vgg, style_layers)
 style_grams = {layer: gram_matrix(style_features[layer]) for layer in style_features}
 
 # Optimization loop
-num_steps = 300
+num_steps = 600
 
 for step in range(num_steps):
     def closure():
@@ -127,8 +135,8 @@ for step in range(num_steps):
         # Backpropagation with retain_graph=True for LBFGS
         total_loss.backward(retain_graph=True)
         
-        # Optional: Print progress every 50 steps
-        if step % 50 == 0:
+        # Optional: Print progress every 25 steps
+        if step % 25 == 0:
             print(f'Step {step}, Total loss: {total_loss.item()}')
         
         return total_loss
