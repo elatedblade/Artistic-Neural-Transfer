@@ -20,13 +20,15 @@ content_image = load_image("content_image.jpeg")
 style_image = load_image("style_image.jpeg")
 
 # Check if GPU is available and move images to the device
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("mps" if torch.cuda.is_available() else "cpu")
+print(f"Device: {device}")
 content_image = content_image.to(device)
 style_image = style_image.to(device)
 
 
 # Load the pretrained VGG19 model
 vgg = models.vgg19(pretrained=True).features.to(device).eval()
+print(vgg)
 
 # Define layers to use for content and style representations
 # These are layers commonly used in neural style transfer
@@ -51,12 +53,18 @@ def get_features(image, model, layers):
 
 import torch.nn.functional as F
 
-# Calculate the content loss, resizing if needed
 def content_loss(gen_features, content_features):
-    # Resize gen_features to match content_features if they have different sizes
-    if gen_features.shape != content_features.shape:
+    # Ensure spatial dimensions match
+    if gen_features.shape[2:] != content_features.shape[2:]:
         gen_features = F.interpolate(gen_features, size=content_features.shape[2:])
+    
+    # Ensure channel dimensions match
+    min_channels = min(gen_features.shape[1], content_features.shape[1])
+    gen_features = gen_features[:, :min_channels, :, :]
+    content_features = content_features[:, :min_channels, :, :]
+    
     return torch.mean((gen_features - content_features) ** 2)
+
 
 
 # Calculate the style loss using Gram Matrix
@@ -116,8 +124,8 @@ for step in range(num_steps):
         # Calculate total loss
         total_loss = c_loss + s_loss
         
-        # Backpropagation
-        total_loss.backward()
+        # Backpropagation with retain_graph=True for LBFGS
+        total_loss.backward(retain_graph=True)
         
         # Optional: Print progress every 50 steps
         if step % 50 == 0:
@@ -125,12 +133,9 @@ for step in range(num_steps):
         
         return total_loss
 
+
     
     optimizer.step(closure)
-
-
-
-
 
 # Convert tensor to image and save
 def save_image(tensor, path):
