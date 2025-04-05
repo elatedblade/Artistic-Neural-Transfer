@@ -1,3 +1,19 @@
+# Ignore everything by default
+/*
+
+# But NOT the files in root (negate ignore for root files)
+!/*.py
+!/*.md
+!/*.txt
+!/*.ipynb
+
+# Allow the TESTS folder
+!/TESTS/
+
+# Optional: still ignore files/folders inside TESTS you don't want
+# /TESTS/temp/
+
+# Still ignore IDE and Python environment folders
 .idea/
 .ipynb_checkpoints/
 bin/
