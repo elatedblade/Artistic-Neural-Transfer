@@ -14,7 +14,7 @@ A PyTorch implementation of **Neural Style Transfer** (Gatys et al.). It takes t
 
 | Content | Style | Generated |
 |:---:|:---:|:---:|
-| ![content](TESTS/Test%202%3A%20512x512%20%28600%29/content_image.jpeg) | ![style](TESTS/Test%202%3A%20512x512%20%28600%29/style_image.jpeg) | ![generated](TESTS/Test%202%3A%20512x512%20%28600%29/generated_image.jpg) |
+| ![content](TESTS/Test%203%3A%20weights%20/content_image.jpeg) | ![style](TESTS/Test%203%3A%20weights%20/style_image.jpeg) | ![generated](TESTS/Test%203%3A%20weights%20/generated_image.jpg) |
 
 More runs (different resolutions, step counts and loss weights) are in the [`TESTS/`](TESTS) folder:
 
